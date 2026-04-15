@@ -1,8 +1,10 @@
 import React, { useEffect, useCallback } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity,
-  StyleSheet, Alert, ActivityIndicator, SafeAreaView,
+  StyleSheet, Alert, ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { saveUsers, loadUsers } from '../utils/storage';
 import { User } from '../types';
@@ -67,10 +69,16 @@ export default function UserListScreen({ navigation }: Props) {
       </View>
       <View style={styles.info}>
         <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.email}>{item.email}</Text>
+        <View style={styles.emailRow}>
+          <Ionicons name="mail-outline" size={13} color="#6B7280" />
+          <Text style={styles.email}>{item.email}</Text>
+        </View>
       </View>
-      <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDelete(item.id, item.name)}>
-        <Text style={styles.deleteBtnText}>✕</Text>
+      <TouchableOpacity
+        style={styles.deleteBtn}
+        onPress={() => handleDelete(item.id, item.name)}
+      >
+        <Ionicons name="close-circle" size={22} color="#DC2626" />
       </TouchableOpacity>
     </TouchableOpacity>
   ), [navigation, handleDelete]);
@@ -87,22 +95,31 @@ export default function UserListScreen({ navigation }: Props) {
   if (error) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorText}>⚠ {error}</Text>
+        <Ionicons name="warning-outline" size={32} color="#DC2626" />
+        <Text style={styles.errorText}>{error}</Text>
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
       <FlatList
         data={users}
         keyExtractor={item => String(item.id)}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<Text style={styles.empty}>No users found.</Text>}
+        ListEmptyComponent={
+          <View style={styles.center}>
+            <Ionicons name="people-outline" size={48} color="#9CA3AF" />
+            <Text style={styles.empty}>No users found.</Text>
+          </View>
+        }
       />
-      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate('AddUser')}>
-        <Text style={styles.fabText}>+</Text>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate('AddUser')}
+      >
+        <Ionicons name="add" size={32} color="#fff" />
       </TouchableOpacity>
     </SafeAreaView>
   );
@@ -124,18 +141,17 @@ const styles = StyleSheet.create({
   avatarText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
   info: { flex: 1 },
   name: { fontSize: 16, fontWeight: '600', color: '#111827' },
-  email: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  deleteBtn: { backgroundColor: '#FEE2E2', borderRadius: 8, padding: 8 },
-  deleteBtnText: { color: '#DC2626', fontWeight: 'bold', fontSize: 14 },
+  emailRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
+  email: { fontSize: 13, color: '#6B7280' },
+  deleteBtn: { padding: 6 },
   fab: {
     position: 'absolute', bottom: 24, right: 24, width: 58, height: 58,
     borderRadius: 29, backgroundColor: '#4F46E5', alignItems: 'center',
     justifyContent: 'center', shadowColor: '#4F46E5', shadowOpacity: 0.4,
     shadowOffset: { width: 0, height: 4 }, shadowRadius: 8, elevation: 6,
   },
-  fabText: { color: '#fff', fontSize: 30, lineHeight: 34 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 60 },
   loadingText: { marginTop: 10, color: '#6B7280' },
-  errorText: { color: '#DC2626', fontSize: 16 },
-  empty: { textAlign: 'center', color: '#9CA3AF', marginTop: 40 },
+  errorText: { color: '#DC2626', fontSize: 16, marginTop: 8 },
+  empty: { textAlign: 'center', color: '#9CA3AF', marginTop: 12, fontSize: 15 },
 });
