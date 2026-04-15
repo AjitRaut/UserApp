@@ -43,7 +43,11 @@ export default function AddUserScreen({ navigation }: Props) {
     } else if (!EMAIL_REGEX.test(form.email.trim())) {
       newErrors.email = 'Enter a valid email address';
     }
-    if (!form.phone.trim()) newErrors.phone = 'Phone is required';
+    if (!form.phone.trim()) {
+      newErrors.phone = 'Phone is required';
+    } else if (!/^\d{10}$/.test(form.phone.trim())) {
+      newErrors.phone = 'Enter a valid 10-digit phone number';
+    }
     if (!form.website.trim()) newErrors.website = 'Website is required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -84,9 +88,9 @@ export default function AddUserScreen({ navigation }: Props) {
           />
           <Field
             label="Phone" icon="call-outline"
-            placeholder="+1-800-123-4567" value={form.phone}
-            onChangeText={v => update('phone', v)} error={errors.phone}
-            keyboardType="phone-pad"
+            placeholder="9876543210" value={form.phone}
+            onChangeText={v => update('phone', v.replace(/\D/g, ''))} error={errors.phone}
+            keyboardType="phone-pad" maxLength={10}
           />
           <Field
             label="Website" icon="globe-outline"
